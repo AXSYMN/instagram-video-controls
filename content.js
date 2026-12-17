@@ -167,13 +167,13 @@
 #igrc-bar{position:absolute;left:0;top:0;width:100%;height:100%;display:none;align-items:flex-end;z-index:2147483000;pointer-events:none;opacity:.55;transition:opacity .08s;user-select:none}
 #igrc-bar.on{display:flex}
 #igrc-bar.hover,#igrc-bar:hover,#igrc-bar.drag{opacity:1}
-#igrc-bar .igrc-track{position:relative;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.35);cursor:pointer;transition:height .06s;touch-action:none;pointer-events:auto}
+#igrc-bar .igrc-track{position:relative;width:100%;height:4px;border-radius:99px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 1px 4px rgba(0,0,0,.45);cursor:pointer;transition:height .06s;touch-action:none;pointer-events:auto}
 #igrc-bar .igrc-track::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
 #igrc-bar.hover .igrc-track,#igrc-bar:hover .igrc-track,#igrc-bar.drag .igrc-track{height:8px}
-#igrc-bar .igrc-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:#fff;pointer-events:none}
+#igrc-bar .igrc-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.35);pointer-events:none}
 #igrc-bar .igrc-thumb{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;pointer-events:none}
 #igrc-bar.hover .igrc-thumb,#igrc-bar:hover .igrc-thumb,#igrc-bar.drag .igrc-thumb{opacity:1}
-#igrc-bar .igrc-time{position:absolute;bottom:9px;font:600 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .12s;pointer-events:none;white-space:nowrap}
+#igrc-bar .igrc-time{position:absolute;bottom:9px;font:600 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:5px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .12s;pointer-events:none;white-space:nowrap}
 #igrc-bar .igrc-cur{left:0}
 #igrc-bar .igrc-dur{right:0}
 #igrc-bar.hover .igrc-time,#igrc-bar:hover .igrc-time,#igrc-bar.drag .igrc-time{opacity:1}

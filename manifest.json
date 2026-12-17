@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Instagram Video Controls",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Hold to play at 2x, seek with the keyboard and a video-aligned timeline on Instagram Reels, feed and Stories.",
   "homepage_url": "https://github.com/AXSYMN/instagram-video-controls",
   "icons": {
