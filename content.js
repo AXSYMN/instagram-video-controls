@@ -10,7 +10,13 @@
   const CLICK_BLOCK_MS = 250; // bırakınca gelen tıklamanın Instagram'da durdur/oynat açmasını engelleme süresi
 
   // ---------- durum ----------
-  let bar, track, fill, thumb, curEl, durEl, badge, toast;
+  let bar, track, fill, thumb, curEl, durEl, speedEl, pipEl, badge, toast;
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  let speed = 1;
+  try {
+    const saved = parseFloat(localStorage.getItem('igrc-speed'));
+    if (SPEEDS.includes(saved)) speed = saved;
+  } catch {}
   let barDragging = false;
   let dragVideo = null;
   let barVideo = null;
@@ -162,6 +168,44 @@
     toastTimer = setTimeout(() => toast.classList.remove('on'), 1000);
   }
 
+  // ---------- hız ve PiP ----------
+  function applySpeedLabel() {
+    if (speedEl) speedEl.textContent = speed + '×';
+    if (bar) bar.classList.toggle('speedon', speed !== 1);
+  }
+
+  function setSpeed(s) {
+    if (!SPEEDS.includes(s)) return;
+    speed = s;
+    try { localStorage.setItem('igrc-speed', String(s)); } catch {}
+    applySpeedLabel();
+    const v = barVideo || getActiveVideo();
+    if (v && !hold.active) { try { v.playbackRate = s; } catch {} }
+  }
+
+  function cycleSpeed(dir) {
+    const i = SPEEDS.indexOf(speed);
+    const ns = SPEEDS[(i < 0 ? SPEEDS.indexOf(1) : i + dir + SPEEDS.length) % SPEEDS.length];
+    setSpeed(ns);
+    showToast('Hız: ' + ns + '×');
+  }
+
+  async function togglePip() {
+    const v = barVideo || getActiveVideo();
+    if (!v) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+        showToast('PiP kapatıldı');
+      } else {
+        await v.requestPictureInPicture();
+        showToast('PiP açık');
+      }
+    } catch {
+      showToast('PiP kullanılamıyor');
+    }
+  }
+
   // ---------- arayüz ----------
   const CSS = `
 #igrc-bar{position:absolute;left:0;top:0;width:100%;height:100%;display:none;align-items:flex-end;z-index:2147483000;pointer-events:none;opacity:.55;transition:opacity .08s;user-select:none}
@@ -173,10 +217,12 @@
 #igrc-bar .igrc-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.35);pointer-events:none}
 #igrc-bar .igrc-thumb{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;pointer-events:none}
 #igrc-bar.hover .igrc-thumb,#igrc-bar:hover .igrc-thumb,#igrc-bar.drag .igrc-thumb{opacity:1}
-#igrc-bar .igrc-time{position:absolute;bottom:9px;font:600 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:5px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .12s;pointer-events:none;white-space:nowrap}
-#igrc-bar .igrc-cur{left:0}
-#igrc-bar .igrc-dur{right:0}
-#igrc-bar.hover .igrc-time,#igrc-bar:hover .igrc-time,#igrc-bar.drag .igrc-time{opacity:1}
+#igrc-bar .igrc-row{position:absolute;left:0;right:0;bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;opacity:0;transition:opacity .12s;pointer-events:none}
+#igrc-bar.hover .igrc-row,#igrc-bar:hover .igrc-row,#igrc-bar.drag .igrc-row,#igrc-bar.speedon .igrc-row{opacity:1}
+#igrc-bar .igrc-time{font:600 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#igrc-bar .igrc-tools{display:flex;align-items:center;gap:5px;pointer-events:auto}
+#igrc-bar .igrc-btn{font:600 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:0;border-radius:5px;padding:3px 6px;cursor:pointer;pointer-events:auto}
+#igrc-bar .igrc-btn:hover{background:rgba(0,0,0,.85)}
 #igrc-badge{position:fixed;transform:translateX(-50%);z-index:2147483000;padding:6px 11px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;font:700 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:0;transition:opacity .12s;pointer-events:none;white-space:nowrap}
 #igrc-badge.on{opacity:1}
 #igrc-toast{position:fixed;transform:translateX(-50%);z-index:2147483000;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.8);color:#fff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none;white-space:nowrap}
@@ -195,14 +241,22 @@
       '<div class="igrc-track">' +
       '<div class="igrc-fill"></div>' +
       '<div class="igrc-thumb"></div>' +
+      '<div class="igrc-row">' +
       '<span class="igrc-time igrc-cur">0:00</span>' +
+      '<span class="igrc-tools">' +
+      '<button type="button" class="igrc-btn igrc-speed">1×</button>' +
+      '<button type="button" class="igrc-btn igrc-pip">PiP</button>' +
       '<span class="igrc-time igrc-dur">0:00</span>' +
+      '</span>' +
+      '</div>' +
       '</div>';
     track = bar.querySelector('.igrc-track');
     fill = bar.querySelector('.igrc-fill');
     thumb = bar.querySelector('.igrc-thumb');
     curEl = bar.querySelector('.igrc-cur');
     durEl = bar.querySelector('.igrc-dur');
+    speedEl = bar.querySelector('.igrc-speed');
+    pipEl = bar.querySelector('.igrc-pip');
 
     badge = document.createElement('div');
     badge.id = 'igrc-badge';
@@ -319,6 +373,9 @@
     }
     barVideo = v;
     placeBar(v);
+    if (!hold.active && Math.abs(v.playbackRate - speed) > 0.01) {
+      try { v.playbackRate = speed; } catch {}
+    }
     if (!paintProgress || barDragging) return;
 
     const ratio = Math.min(1, Math.max(0, v.currentTime / v.duration));
@@ -356,9 +413,22 @@
     return x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 14 && y <= r.bottom + 14;
   }
 
+  function hitRect(el, x, y, pad = 3) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+  }
+
+  // İmleç çubuğun (veya üstündeki süre/hız/PiP düğmelerinin) üzerinde mi?
+  function overBar(x, y) {
+    if (barHit(x, y)) return true;
+    if (!bar || !bar.classList.contains('on')) return false;
+    return hitRect(curEl, x, y, 4) || hitRect(durEl, x, y, 4) || hitRect(speedEl, x, y, 4) || hitRect(pipEl, x, y, 4);
+  }
+
   // CSS :hover üstteki Instagram katmanına takıldığı için hover'ı elle yönetiyoruz
   function updateHover(x, y) {
-    const h = barHit(x, y);
+    const h = overBar(x, y);
     if (h === hoverOn) return;
     hoverOn = h;
     bar.classList.toggle('hover', h);
@@ -368,6 +438,19 @@
   window.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !e.isPrimary) return;
     lastPointerTs = performance.now();
+    const toolsOn = hoverOn || e.pointerType === 'touch' || (bar && (bar.classList.contains('speedon') || bar.classList.contains('drag')));
+    if (toolsOn && hitRect(speedEl, e.clientX, e.clientY, 4)) {
+      e.preventDefault();
+      e.stopPropagation();
+      cycleSpeed(1);
+      return;
+    }
+    if (toolsOn && hitRect(pipEl, e.clientX, e.clientY, 4)) {
+      e.preventDefault();
+      e.stopPropagation();
+      togglePip();
+      return;
+    }
     if (barHit(e.clientX, e.clientY)) {
       e.preventDefault();
       e.stopPropagation();
@@ -494,6 +577,20 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       seek(v, 0, 'Başa döndü');
+      return;
+    }
+
+    if (e.key === '[' || e.key === ']') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      cycleSpeed(e.key === ']' ? 1 : -1);
+      return;
+    }
+
+    if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      togglePip();
     }
   }, true);
 
@@ -523,5 +620,6 @@
 
   // ---------- başlat ----------
   mount();
+  applySpeedLabel();
   startUpdater();
 })();

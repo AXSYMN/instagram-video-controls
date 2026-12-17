@@ -14,7 +14,11 @@ No third-party userscript manager, no account, no tracking. Everything runs loca
 | `←` / `→` | Seek back / forward 5 seconds |
 | `Shift` + `←` / `→` | Seek back / forward 10 seconds |
 | `Home` | Jump to the beginning |
+| `[` / `]` | Slower / faster (0.5× to 2×, remembered) |
+| `P` | Picture-in-Picture on / off |
 | Timeline at the bottom of the video | Click or drag to jump anywhere |
+| `1×` button above the timeline | Cycle playback speed; the choice sticks across videos |
+| `PiP` button above the timeline | Picture-in-Picture on / off |
 
 - The timeline is attached to the video itself, so it scrolls with it instead of lagging behind.
 - Stories: pressing `←` at the very beginning goes to the previous story.
@@ -66,6 +70,10 @@ Instagram web'de Reels, ana akış ve Stories videoları için: **basılı tut 2
 | `←` / `→` | 5 sn geri / ileri |
 | `Shift` + `←` / `→` | 10 sn geri / ileri |
 | `Home` | Başa dön |
+| `[` / `]` | Yavaşlat / hızlandır (0.5× – 2×, hatırlanır) |
+| `P` | Resim içinde resim (PiP) aç / kapat |
 | Alttaki çubuk | Tıkla veya sürükle |
+| Çubuk üstündeki `1×` | Hızı döngüyle değiştir; video değişince korunur |
+| Çubuk üstündeki `PiP` | Resim içinde resim aç / kapat |
 
 Stories'te video başındayken `←` bir önceki hikâyeye geçer. Yorum kutusunda kısayollar devre dışıdır.
