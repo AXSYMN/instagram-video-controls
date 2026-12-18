@@ -14,11 +14,9 @@ No third-party userscript manager, no account, no tracking. Everything runs loca
 | `←` / `→` | Seek back / forward 5 seconds |
 | `Shift` + `←` / `→` | Seek back / forward 10 seconds |
 | `Home` | Jump to the beginning |
-| `[` / `]` | Slower / faster (0.5× to 2×, remembered) |
-| `P` | Picture-in-Picture on / off |
+| `[` / `]` | Slower / faster (0.25× to 3×, remembered) |
 | Timeline at the bottom of the video | Click or drag to jump anywhere |
-| `1×` button above the timeline | Cycle playback speed; the choice sticks across videos |
-| `PiP` button above the timeline | Picture-in-Picture on / off |
+| Speed buttons just above the timeline | One button per speed (0.25× to 3×); appear when you hover that area, remembered across videos |
 
 - The timeline is attached to the video itself, so it scrolls with it instead of lagging behind.
 - Stories: pressing `←` at the very beginning goes to the previous story.
@@ -70,10 +68,8 @@ Instagram web'de Reels, ana akış ve Stories videoları için: **basılı tut 2
 | `←` / `→` | 5 sn geri / ileri |
 | `Shift` + `←` / `→` | 10 sn geri / ileri |
 | `Home` | Başa dön |
-| `[` / `]` | Yavaşlat / hızlandır (0.5× – 2×, hatırlanır) |
-| `P` | Resim içinde resim (PiP) aç / kapat |
+| `[` / `]` | Yavaşlat / hızlandır (0.25× – 3×, hatırlanır) |
 | Alttaki çubuk | Tıkla veya sürükle |
-| Çubuk üstündeki `1×` | Hızı döngüyle değiştir; video değişince korunur |
-| Çubuk üstündeki `PiP` | Resim içinde resim aç / kapat |
+| Çubuğun hemen üstündeki hız düğmeleri | Her hız için ayrı düğme (0.25× – 3×); o alana gelince görünür, video değişince korunur |
 
 Stories'te video başındayken `←` bir önceki hikâyeye geçer. Yorum kutusunda kısayollar devre dışıdır.
